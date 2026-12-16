@@ -4,16 +4,24 @@
 
 namespace Colors {
   static constexpr lv_color_t deepOrange = LV_COLOR_MAKE(0xff, 0x40, 0x0);
-  static constexpr lv_color_t orange = LV_COLOR_MAKE(0xff, 0xb0, 0x0);
+  static constexpr lv_color_t orange = LV_COLOR_MAKE(0xff, 0x99, 0x0);
   static constexpr lv_color_t green = LV_COLOR_MAKE(0x0, 0xb0, 0x0);
-  static constexpr lv_color_t blue = LV_COLOR_MAKE(0x0, 0x50, 0xff);
+  static constexpr lv_color_t blue = LV_COLOR_MAKE(0x77, 0x77, 0xff);
   static constexpr lv_color_t lightGray = LV_COLOR_MAKE(0xb0, 0xb0, 0xb0);
   static constexpr lv_color_t gray = LV_COLOR_MAKE(0x50, 0x50, 0x50);
 
-  static constexpr lv_color_t bg = LV_COLOR_MAKE(0x5d, 0x69, 0x7e);
-  static constexpr lv_color_t bgAlt = LV_COLOR_MAKE(0x38, 0x38, 0x38);
-  static constexpr lv_color_t bgDark = LV_COLOR_MAKE(0x18, 0x18, 0x18);
-  static constexpr lv_color_t highlight = green;
+  static constexpr lv_color_t bg = LV_COLOR_MAKE(0x55, 0x55, 0x99);
+  static constexpr lv_color_t bgAlt = LV_COLOR_MAKE(0x2a, 0x2a, 0x36);
+  static constexpr lv_color_t bgDark = LV_COLOR_MAKE(0x16, 0x16, 0x1c);
+
+  // panel colors in the style of the Bridge watch face, always with black text on top
+  static constexpr lv_color_t panelOrange = LV_COLOR_MAKE(0xff, 0x99, 0x00);
+  static constexpr lv_color_t panelPeach = LV_COLOR_MAKE(0xff, 0xcc, 0x99);
+  static constexpr lv_color_t panelLilac = LV_COLOR_MAKE(0xcc, 0x99, 0xcc);
+  static constexpr lv_color_t panelBlue = LV_COLOR_MAKE(0x99, 0x99, 0xff);
+  static constexpr lv_color_t panelRed = LV_COLOR_MAKE(0xdd, 0x55, 0x44);
+
+  static constexpr lv_color_t highlight = panelOrange;
 };
 
 /**
