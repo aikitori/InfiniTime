@@ -30,6 +30,8 @@ namespace Pinetime {
         ~QuickSettings() override;
 
         void OnButtonEvent(lv_obj_t* object);
+        void UpdateNotificationText();
+        void UpdateBrightnessText();
 
         void Refresh() override;
 
@@ -53,6 +55,8 @@ namespace Pinetime {
         lv_obj_t* btn2;
         lv_obj_t* btn3;
         lv_obj_t* btn3_lvl;
+        lv_obj_t* btn3_txt = nullptr;
+        lv_obj_t* btn1_txt = nullptr;
         lv_obj_t* btn4;
 
         Widgets::StatusIcons statusIcons;

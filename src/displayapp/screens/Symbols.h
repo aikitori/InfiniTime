@@ -69,6 +69,12 @@ namespace Pinetime {
         static constexpr const char* notificationsOn = "\xEE\x9F\xB7";
 
         static constexpr const char* flashlight = "\xEF\x80\x8B";
+
+        // small symbols in the default UI font (FontAwesome), used by the quick settings
+        static constexpr const char* lightbulb = "\xEF\x83\xAB"; // 0xf0eb
+        static constexpr const char* cog = "\xEF\x80\x93";       // 0xf013
+        static constexpr const char* bellSlash = "\xEF\x87\xB6"; // 0xf1f6
+        static constexpr const char* moonSmall = "\xEF\x86\x86"; // 0xf186
         static constexpr const char* paintbrushLg = "\xEE\x90\x8A";
       }
     }
