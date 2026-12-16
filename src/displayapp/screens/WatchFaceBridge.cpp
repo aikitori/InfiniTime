@@ -63,16 +63,16 @@ WatchFaceBridge::Row WatchFaceBridge::CreateRow(lv_coord_t y, const char* captio
   // caption pill: one label with a rounded background
   row.caption = CreateLabel(&bridge_text, LV_COLOR_BLACK, caption);
   lv_label_set_long_mode(row.caption, LV_LABEL_LONG_CROP);
-  lv_label_set_align(row.caption, LV_LABEL_ALIGN_RIGHT);
+  lv_label_set_align(row.caption, LV_LABEL_ALIGN_CENTER);
   lv_obj_set_style_local_bg_opa(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
   lv_obj_set_style_local_bg_color(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
   lv_obj_set_style_local_radius(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, rowHeight / 2);
-  lv_obj_set_style_local_pad_top(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 2);
-  lv_obj_set_style_local_pad_right(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 9);
+  // the capitals sit low in the line box, pull them up to center them
+  lv_obj_set_style_local_pad_top(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, -1);
   lv_obj_set_size(row.caption, 88, rowHeight);
   lv_obj_set_pos(row.caption, contentLeft, y);
   row.value = CreateLabel(&bridge_text, color, "");
-  lv_obj_align(row.value, row.caption, LV_ALIGN_OUT_RIGHT_MID, 8, 1);
+  lv_obj_align(row.value, row.caption, LV_ALIGN_OUT_RIGHT_MID, 8, -1);
   return row;
 }
 
@@ -110,7 +110,7 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
   lv_label_set_long_mode(labelWeekday, LV_LABEL_LONG_CROP);
   lv_obj_set_style_local_bg_opa(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
   lv_obj_set_style_local_bg_color(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, colorOrange);
-  lv_obj_set_style_local_pad_top(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 4);
+  lv_obj_set_style_local_pad_top(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 1);
   lv_obj_set_style_local_pad_left(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, contentLeft + 4 - 30);
   lv_obj_set_size(labelWeekday, 160, barHeight);
   lv_obj_set_pos(labelWeekday, 30, 0);
