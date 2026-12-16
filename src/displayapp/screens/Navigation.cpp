@@ -75,14 +75,10 @@ namespace {
     int16_t offset;
   };
 
-  // large icons, see src/resources/images/generate-navigation-large.py
-  constexpr int16_t iconSize = 160;
+  constexpr int16_t iconSize = 80;
   constexpr uint8_t flagIndex = 18;
-  constexpr uint8_t maxIconsPerFile = 12;
-  constexpr const char* iconFiles[] = {"F:/images/navigation_large0.bin",
-                                       "F:/images/navigation_large1.bin",
-                                       "F:/images/navigation_large2.bin",
-                                       "F:/images/navigation_large3.bin"};
+  constexpr uint8_t maxIconsPerFile = 25;
+  constexpr const char* iconFiles[] = {"F:/images/navigation0.bin", "F:/images/navigation1.bin"};
 
   constexpr std::array<std::pair<const char*, uint8_t>, 86> iconMap = {{
     {"arrive-left", 1},
@@ -271,7 +267,7 @@ Navigation::Navigation(Pinetime::Controllers::NavigationService& nav,
   lv_img_set_offset_y(imgFlag, image.offset);
   lv_obj_set_style_local_image_recolor_opa(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
   lv_obj_set_style_local_image_recolor(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, colorFar);
-  lv_obj_align(imgFlag, nullptr, LV_ALIGN_IN_TOP_MID, 0, 0);
+  lv_obj_align(imgFlag, nullptr, LV_ALIGN_IN_TOP_MID, 0, 4);
 
   txtManDist = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_color(txtManDist, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_WHITE);
@@ -284,9 +280,19 @@ Navigation::Navigation(Pinetime::Controllers::NavigationService& nav,
   lv_label_set_text_static(txtUnit, "");
   AlignDistance();
 
+  // instruction text, usually containing the street name
+  txtNarrative = lv_label_create(lv_scr_act(), nullptr);
+  lv_label_set_long_mode(txtNarrative, LV_LABEL_LONG_DOT);
+  lv_label_set_align(txtNarrative, LV_LABEL_ALIGN_CENTER);
+  lv_obj_set_style_local_text_color(txtNarrative, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_WHITE);
+  lv_obj_set_style_local_text_line_space(txtNarrative, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 0);
+  lv_obj_set_size(txtNarrative, LV_HOR_RES - 4, 3 * 23);
+  lv_obj_set_pos(txtNarrative, 2, 160);
+  lv_label_set_text_static(txtNarrative, "");
+
   // Route Progress
   barProgress = lv_bar_create(lv_scr_act(), nullptr);
-  lv_obj_set_size(barProgress, 240, 6);
+  lv_obj_set_size(barProgress, 240, 4);
   lv_obj_align(barProgress, nullptr, LV_ALIGN_IN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_local_radius(barProgress, LV_BAR_PART_BG, LV_STATE_DEFAULT, 0);
   lv_obj_set_style_local_radius(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, 0);
@@ -306,7 +312,7 @@ Navigation::~Navigation() {
 void Navigation::AlignDistance() {
   // number and unit centered together below the icon
   const lv_coord_t width = lv_obj_get_width(txtManDist) + (unit[0] ? 6 + lv_obj_get_width(txtUnit) : 0);
-  lv_obj_set_pos(txtManDist, (LV_HOR_RES - width) / 2, iconSize - 2);
+  lv_obj_set_pos(txtManDist, (LV_HOR_RES - width) / 2, iconSize + 4);
   lv_obj_align(txtUnit, txtManDist, LV_ALIGN_OUT_RIGHT_BOTTOM, 6, -8);
 }
 
@@ -345,6 +351,7 @@ void Navigation::Refresh() {
 
   if (narrative != navService.getNarrative()) {
     narrative = navService.getNarrative();
+    lv_label_set_text(txtNarrative, narrative.data());
     newManeuver = true;
   }
 

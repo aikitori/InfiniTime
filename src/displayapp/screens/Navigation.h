@@ -48,6 +48,7 @@ namespace Pinetime {
 
       private:
         lv_obj_t* imgFlag;
+        lv_obj_t* txtNarrative;
         lv_obj_t* txtManDist;
         lv_obj_t* txtUnit;
         lv_obj_t* barProgress;
