@@ -25,10 +25,12 @@
 #include "displayapp/apps/Apps.h"
 #include "displayapp/Controllers.h"
 #include "Symbols.h"
+#include "systemtask/WakeLock.h"
 
 namespace Pinetime {
   namespace Controllers {
     class NavigationService;
+    class MotorController;
     class FS;
   }
 
@@ -36,7 +38,9 @@ namespace Pinetime {
     namespace Screens {
       class Navigation : public Screen {
       public:
-        explicit Navigation(Pinetime::Controllers::NavigationService& nav);
+        Navigation(Pinetime::Controllers::NavigationService& nav,
+                   Pinetime::Controllers::MotorController& motorController,
+                   Pinetime::System::SystemTask& systemTask);
         ~Navigation() override;
 
         void Refresh() override;
@@ -44,8 +48,8 @@ namespace Pinetime {
 
       private:
         lv_obj_t* imgFlag;
-        lv_obj_t* txtNarrative;
         lv_obj_t* txtManDist;
+        lv_obj_t* txtUnit;
         lv_obj_t* barProgress;
 
         Pinetime::Controllers::NavigationService& navService;
@@ -54,6 +58,22 @@ namespace Pinetime {
         std::string narrative;
         std::string manDist;
         int progress = 0;
+        int32_t distance = -1;
+        char number[12] {};
+        char unit[6] {};
+
+        bool alertedNear = false;
+        bool alertedNow = false;
+        uint8_t pendingPulses = 0;
+        uint8_t pulseDuration = 0;
+        uint32_t nextPulseAt = 0;
+
+        void AlignDistance();
+        void UpdateColor();
+        void Buzz(uint8_t pulses, uint8_t duration);
+
+        Pinetime::Controllers::MotorController& motorController;
+        Pinetime::System::WakeLock wakeLock;
 
         lv_task_t* taskRefresh;
       };
@@ -65,7 +85,7 @@ namespace Pinetime {
       static constexpr const char* icon = Screens::Symbols::map;
 
       static Screens::Screen* Create(AppControllers& controllers) {
-        return new Screens::Navigation(*controllers.navigationService);
+        return new Screens::Navigation(*controllers.navigationService, controllers.motorController, *controllers.systemTask);
       };
 
       static bool IsAvailable(Pinetime::Controllers::FS& filesystem) {

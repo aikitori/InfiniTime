@@ -77,7 +77,7 @@
       "sources": [
          {
             "file": "../../resources/fonts/BebasNeue-Regular.ttf",
-            "symbols": "0123456789:"
+            "symbols": "0123456789:.-"
          }
       ],
       "bpp": 1,

@@ -19,6 +19,7 @@
 #include <cstdint>
 #include "displayapp/DisplayApp.h"
 #include "components/ble/NavigationService.h"
+#include "components/motor/MotorController.h"
 #include "displayapp/InfiniTimeTheme.h"
 
 using namespace Pinetime::Applications::Screens;
@@ -74,11 +75,14 @@ namespace {
     int16_t offset;
   };
 
-  constexpr uint16_t iconHeight = -80;
+  // large icons, see src/resources/images/generate-navigation-large.py
+  constexpr int16_t iconSize = 160;
   constexpr uint8_t flagIndex = 18;
-  constexpr uint8_t maxIconsPerFile = 25;
-  const char* iconsFile0 = "F:/images/navigation0.bin";
-  const char* iconsFile1 = "F:/images/navigation1.bin";
+  constexpr uint8_t maxIconsPerFile = 12;
+  constexpr const char* iconFiles[] = {"F:/images/navigation_large0.bin",
+                                       "F:/images/navigation_large1.bin",
+                                       "F:/images/navigation_large2.bin",
+                                       "F:/images/navigation_large3.bin"};
 
   constexpr std::array<std::pair<const char*, uint8_t>, 86> iconMap = {{
     {"arrive-left", 1},
@@ -170,10 +174,7 @@ namespace {
   }};
 
   Icon GetIcon(uint8_t index) {
-    if (index < maxIconsPerFile) {
-      return {iconsFile0, static_cast<int16_t>(iconHeight * index)};
-    }
-    return {iconsFile1, static_cast<int16_t>(iconHeight * (index - maxIconsPerFile))};
+    return {iconFiles[index / maxIconsPerFile], static_cast<int16_t>(-iconSize * (index % maxIconsPerFile))};
   }
 
   Icon GetIcon(std::string_view icon) {
@@ -184,48 +185,113 @@ namespace {
     }
     return GetIcon(flagIndex);
   }
+
+  constexpr lv_color_t colorFar = LV_COLOR_MAKE(0x40, 0xd0, 0xff);
+  constexpr lv_color_t colorNear = LV_COLOR_MAKE(0xff, 0xd0, 0x30);
+  constexpr lv_color_t colorNow = LV_COLOR_MAKE(0xff, 0x77, 0x00);
+
+  constexpr int32_t nearDistance = 200; // m, one short buzz
+  constexpr int32_t nowDistance = 30;   // m, two buzzes
+
+  // "150 m", "1.2 km", "350ft", "0,5 mi" -> number and unit as text, distance in meters (-1 if unknown)
+  int32_t ParseDistance(const std::string& text, char* number, size_t numberSize, char* unit, size_t unitSize) {
+    size_t n = 0;
+    size_t i = 0;
+    while (i < text.size() && text[i] == ' ') {
+      i++;
+    }
+    int32_t whole = 0;
+    int32_t fraction = 0;
+    int32_t fractionScale = 1;
+    bool inFraction = false;
+    bool any = false;
+    for (; i < text.size(); i++) {
+      char c = text[i];
+      if (c >= '0' && c <= '9') {
+        any = true;
+        if (inFraction) {
+          if (fractionScale < 1000) {
+            fraction = fraction * 10 + (c - '0');
+            fractionScale *= 10;
+          }
+        } else {
+          whole = whole * 10 + (c - '0');
+        }
+      } else if ((c == '.' || c == ',') && !inFraction) {
+        inFraction = true;
+        c = '.';
+      } else {
+        break;
+      }
+      if (n + 1 < numberSize) {
+        number[n++] = c;
+      }
+    }
+    number[n] = '\0';
+    while (i < text.size() && text[i] == ' ') {
+      i++;
+    }
+    size_t u = 0;
+    for (; i < text.size() && u + 1 < unitSize; i++) {
+      char c = text[i];
+      unit[u++] = (c >= 'a' && c <= 'z') ? static_cast<char>(c - 'a' + 'A') : c;
+    }
+    unit[u] = '\0';
+    if (!any) {
+      return -1;
+    }
+    int32_t factor = 1; // meters
+    if (unit[0] == 'K') {
+      factor = 1000;
+    } else if (unit[0] == 'M' && unit[1] == 'I') {
+      factor = 1609;
+    } else if (unit[0] == 'F') {
+      return (whole * 3048 + fraction * 3048 / fractionScale) / 10000;
+    }
+    return whole * factor + fraction * factor / fractionScale;
+  }
 }
 
 /**
- * Navigation watchapp
- *
+ * Navigation watchapp: large turn icon and distance, keeps the display on and
+ * vibrates before the next turn.
  */
-Navigation::Navigation(Pinetime::Controllers::NavigationService& nav) : navService(nav) {
+Navigation::Navigation(Pinetime::Controllers::NavigationService& nav,
+                       Pinetime::Controllers::MotorController& motorController,
+                       Pinetime::System::SystemTask& systemTask)
+  : navService(nav), motorController {motorController}, wakeLock(systemTask) {
+  wakeLock.Lock();
+
   const auto& image = GetIcon("flag");
   imgFlag = lv_img_create(lv_scr_act(), nullptr);
   lv_img_set_auto_size(imgFlag, false);
-  lv_obj_set_size(imgFlag, 80, 80);
+  lv_obj_set_size(imgFlag, iconSize, iconSize);
   lv_img_set_src(imgFlag, image.fileName);
   lv_img_set_offset_x(imgFlag, 0);
   lv_img_set_offset_y(imgFlag, image.offset);
   lv_obj_set_style_local_image_recolor_opa(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
-  lv_obj_set_style_local_image_recolor(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_CYAN);
-  lv_obj_align(imgFlag, nullptr, LV_ALIGN_CENTER, 0, -60);
-
-  txtNarrative = lv_label_create(lv_scr_act(), nullptr);
-  lv_label_set_long_mode(txtNarrative, LV_LABEL_LONG_DOT);
-  lv_obj_set_width(txtNarrative, LV_HOR_RES);
-  lv_obj_set_height(txtNarrative, 80);
-  lv_label_set_text_static(txtNarrative, "Navigation");
-  lv_label_set_align(txtNarrative, LV_LABEL_ALIGN_CENTER);
-  lv_obj_align(txtNarrative, nullptr, LV_ALIGN_CENTER, 0, 30);
+  lv_obj_set_style_local_image_recolor(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, colorFar);
+  lv_obj_align(imgFlag, nullptr, LV_ALIGN_IN_TOP_MID, 0, 0);
 
   txtManDist = lv_label_create(lv_scr_act(), nullptr);
-  lv_label_set_long_mode(txtManDist, LV_LABEL_LONG_BREAK);
-  lv_obj_set_style_local_text_color(txtManDist, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_GREEN);
-  lv_obj_set_style_local_text_font(txtManDist, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &jetbrains_mono_42);
-  lv_obj_set_width(txtManDist, LV_HOR_RES);
-  lv_label_set_text_static(txtManDist, "--M");
-  lv_label_set_align(txtManDist, LV_LABEL_ALIGN_CENTER);
-  lv_obj_align(txtManDist, nullptr, LV_ALIGN_CENTER, 0, 90);
+  lv_obj_set_style_local_text_color(txtManDist, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_WHITE);
+  lv_obj_set_style_local_text_font(txtManDist, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &bridge_time);
+  lv_label_set_text_static(txtManDist, "--");
+
+  txtUnit = lv_label_create(lv_scr_act(), nullptr);
+  lv_obj_set_style_local_text_color(txtUnit, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_WHITE);
+  lv_obj_set_style_local_text_font(txtUnit, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &bridge_text);
+  lv_label_set_text_static(txtUnit, "");
+  AlignDistance();
 
   // Route Progress
   barProgress = lv_bar_create(lv_scr_act(), nullptr);
-  lv_obj_set_size(barProgress, 200, 20);
-  lv_obj_align(barProgress, nullptr, LV_ALIGN_IN_BOTTOM_MID, 0, -10);
+  lv_obj_set_size(barProgress, 240, 6);
+  lv_obj_align(barProgress, nullptr, LV_ALIGN_IN_BOTTOM_MID, 0, 0);
+  lv_obj_set_style_local_radius(barProgress, LV_BAR_PART_BG, LV_STATE_DEFAULT, 0);
+  lv_obj_set_style_local_radius(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, 0);
   lv_obj_set_style_local_bg_color(barProgress, LV_BAR_PART_BG, LV_STATE_DEFAULT, lv_color_hex(0x222222));
-  lv_obj_set_style_local_bg_color(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_ORANGE);
-  lv_bar_set_anim_time(barProgress, 500);
+  lv_obj_set_style_local_bg_color(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, Colors::orange);
   lv_bar_set_range(barProgress, 0, 100);
   lv_bar_set_value(barProgress, 0, LV_ANIM_OFF);
 
@@ -237,49 +303,99 @@ Navigation::~Navigation() {
   lv_obj_clean(lv_scr_act());
 }
 
+void Navigation::AlignDistance() {
+  // number and unit centered together below the icon
+  const lv_coord_t width = lv_obj_get_width(txtManDist) + (unit[0] ? 6 + lv_obj_get_width(txtUnit) : 0);
+  lv_obj_set_pos(txtManDist, (LV_HOR_RES - width) / 2, iconSize - 2);
+  lv_obj_align(txtUnit, txtManDist, LV_ALIGN_OUT_RIGHT_BOTTOM, 6, -8);
+}
+
+void Navigation::Buzz(uint8_t pulses, uint8_t duration) {
+  motorController.RunForDuration(duration);
+  pendingPulses = pulses - 1;
+  pulseDuration = duration;
+  nextPulseAt = lv_tick_get() + duration + 200;
+}
+
+void Navigation::UpdateColor() {
+  lv_color_t color = colorFar;
+  if (distance >= 0 && distance <= nowDistance) {
+    color = colorNow;
+  } else if (distance >= 0 && distance <= nearDistance) {
+    color = colorNear;
+  }
+  lv_obj_set_style_local_image_recolor(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, color);
+}
+
 void Navigation::Refresh() {
+  if (pendingPulses > 0 && lv_tick_elaps(nextPulseAt) < 0x80000000) {
+    motorController.RunForDuration(pulseDuration);
+    pendingPulses--;
+    nextPulseAt = lv_tick_get() + pulseDuration + 200;
+  }
+
+  bool newManeuver = false;
   if (flag != navService.getFlag()) {
     flag = navService.getFlag();
     const auto& image = GetIcon(flag);
     lv_img_set_src(imgFlag, image.fileName);
-    lv_obj_set_style_local_image_recolor_opa(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
-    lv_obj_set_style_local_image_recolor(imgFlag, LV_IMG_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_CYAN);
     lv_img_set_offset_y(imgFlag, image.offset);
+    newManeuver = true;
   }
 
   if (narrative != navService.getNarrative()) {
     narrative = navService.getNarrative();
-    lv_label_set_text(txtNarrative, narrative.data());
+    newManeuver = true;
+  }
+
+  if (newManeuver) {
+    alertedNear = false;
+    alertedNow = false;
   }
 
   if (manDist != navService.getManDist()) {
     manDist = navService.getManDist();
-    lv_label_set_text(txtManDist, manDist.data());
+    distance = ParseDistance(manDist, number, sizeof(number), unit, sizeof(unit));
+    if (distance < 0) {
+      lv_label_set_text(txtManDist, manDist.data());
+      unit[0] = '\0';
+    } else {
+      lv_label_set_text(txtManDist, number);
+    }
+    lv_label_set_text(txtUnit, unit);
+    AlignDistance();
+
+    if (distance >= 0 && distance <= nowDistance && !alertedNow) {
+      alertedNow = true;
+      alertedNear = true;
+      if (flag.rfind("arrive", 0) == 0) {
+        Buzz(1, 255); // destination reached
+      } else {
+        Buzz(2, 120);
+      }
+    } else if (distance >= 0 && distance <= nearDistance && !alertedNear) {
+      alertedNear = true;
+      Buzz(1, 80);
+    }
+    UpdateColor();
+  } else if (newManeuver) {
+    UpdateColor();
   }
 
   if (progress != navService.getProgress()) {
     progress = navService.getProgress();
     lv_bar_set_value(barProgress, progress, LV_ANIM_OFF);
-    if (progress > 90) {
-      lv_obj_set_style_local_bg_color(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_RED);
-    } else {
-      lv_obj_set_style_local_bg_color(barProgress, LV_BAR_PART_INDIC, LV_STATE_DEFAULT, Colors::orange);
-    }
   }
 }
 
 bool Navigation::IsAvailable(Pinetime::Controllers::FS& filesystem) {
-  lfs_file file = {};
-
-  if (filesystem.FileOpen(&file, "/images/navigation0.bin", LFS_O_RDONLY) < 0) {
-    return false;
+  for (const char* file : iconFiles) {
+    lfs_file f = {};
+    // skip the "F:" drive prefix
+    if (filesystem.FileOpen(&f, file + 2, LFS_O_RDONLY) < 0) {
+      return false;
+    }
+    filesystem.FileClose(&f);
   }
-  filesystem.FileClose(&file);
-
-  if (filesystem.FileOpen(&file, "/images/navigation1.bin", LFS_O_RDONLY) < 0) {
-    return false;
-  }
-  filesystem.FileClose(&file);
-
   return true;
 }
