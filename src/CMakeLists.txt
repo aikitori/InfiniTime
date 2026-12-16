@@ -435,6 +435,7 @@ list(APPEND SOURCE_FILES
         displayapp/screens/WatchFaceWordClock.cpp
         displayapp/screens/WatchFaceRings.cpp
         displayapp/screens/WatchFaceBinary.cpp
+        displayapp/screens/WatchFaceBridge.cpp
 
         ##
 

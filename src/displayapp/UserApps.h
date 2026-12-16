@@ -20,6 +20,7 @@
 #include "displayapp/screens/WatchFaceWordClock.h"
 #include "displayapp/screens/WatchFaceRings.h"
 #include "displayapp/screens/WatchFaceBinary.h"
+#include "displayapp/screens/WatchFaceBridge.h"
 
 namespace Pinetime {
   namespace Applications {
