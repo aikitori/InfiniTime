@@ -4,6 +4,7 @@
 #include "components/ble/BleController.h"
 #include "components/ble/NotificationManager.h"
 #include "components/motion/MotionController.h"
+#include "displayapp/screens/WeatherSymbols.h"
 
 using namespace Pinetime::Applications::Screens;
 
@@ -16,14 +17,15 @@ namespace {
   constexpr lv_color_t colorRed = LV_COLOR_MAKE(0xdd, 0x55, 0x44);
   constexpr lv_color_t colorGrey = LV_COLOR_MAKE(0x66, 0x66, 0x77);
   constexpr lv_color_t colorGreen = LV_COLOR_MAKE(0x66, 0xcc, 0x88);
+  constexpr lv_color_t colorSky = LV_COLOR_MAKE(0x99, 0xcc, 0xff);
 
   // frame geometry
   constexpr lv_coord_t sideWidth = 36;
   constexpr lv_coord_t barHeight = 28;
-  constexpr lv_coord_t gap = 4;
+  constexpr lv_coord_t gap = 3;
   constexpr lv_coord_t contentLeft = sideWidth + 10;
-  constexpr lv_coord_t rowHeight = 26;
-  constexpr lv_coord_t firstRowY = 154;
+  constexpr lv_coord_t rowHeight = 24;
+  constexpr lv_coord_t firstRowY = 130;
 
   constexpr const char* weekdays[] = {"", "MONTAG", "DIENSTAG", "MITTWOCH", "DONNERSTAG", "FREITAG", "SAMSTAG", "SONNTAG"};
   constexpr const char* months[] =
@@ -65,7 +67,7 @@ WatchFaceBridge::Row WatchFaceBridge::CreateRow(lv_coord_t y, const char* captio
   lv_obj_set_style_local_bg_opa(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
   lv_obj_set_style_local_bg_color(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
   lv_obj_set_style_local_radius(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, rowHeight / 2);
-  lv_obj_set_style_local_pad_top(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 3);
+  lv_obj_set_style_local_pad_top(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 2);
   lv_obj_set_style_local_pad_right(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 9);
   lv_obj_set_size(row.caption, 88, rowHeight);
   lv_obj_set_pos(row.caption, contentLeft, y);
@@ -84,13 +86,15 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
                                  const Controllers::Ble& bleController,
                                  Controllers::NotificationManager& notificationManager,
                                  Controllers::Settings& settingsController,
-                                 Controllers::MotionController& motionController)
+                                 Controllers::MotionController& motionController,
+                                 Controllers::SimpleWeatherService& weatherService)
   : dateTimeController {dateTimeController},
     batteryController {batteryController},
     bleController {bleController},
     notificationManager {notificationManager},
     settingsController {settingsController},
-    motionController {motionController} {
+    motionController {motionController},
+    weatherService {weatherService} {
 
   // ---- top elbow: side bar bending into the top bar ----
   const lv_coord_t elbowBottom = firstRowY - gap;
@@ -119,7 +123,9 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
   // ---- readouts ----
   rowBattery = CreateRow(firstRowY, "AKKU", colorLilac, false);
   rowBle = CreateRow(firstRowY + rowHeight + gap, "FUNK", colorBlue, false);
-  rowSteps = CreateRow(firstRowY + 2 * (rowHeight + gap), "SCHRITTE", colorPeach, true);
+  rowWeather = CreateRow(firstRowY + 2 * (rowHeight + gap), "WETTER", colorSky, false);
+  weatherIcon = CreateLabel(&fontawesome_weathericons, colorSky, "");
+  rowSteps = CreateRow(firstRowY + 3 * (rowHeight + gap), "SCHRITTE", colorPeach, true);
 
   Refresh();
   taskRefresh = lv_task_create(RefreshTaskCallback, LV_DISP_DEF_REFR_PERIOD, LV_TASK_PRIO_MID, this);
@@ -145,7 +151,7 @@ void WatchFaceBridge::Refresh() {
       lv_label_set_text_static(labelAmPm, "");
     }
     lv_label_set_text_fmt(labelTime, "%02d:%02d", hour, minute);
-    lv_obj_align(labelTime, nullptr, LV_ALIGN_IN_TOP_MID, (contentLeft - 8) / 2, 30);
+    lv_obj_align(labelTime, nullptr, LV_ALIGN_IN_TOP_MID, (contentLeft - 8) / 2, 29);
     lv_obj_align(labelAmPm, labelTime, LV_ALIGN_OUT_RIGHT_TOP, 2, 14);
 
     currentDate = std::chrono::time_point_cast<std::chrono::days>(currentDateTime.Get());
@@ -156,7 +162,7 @@ void WatchFaceBridge::Refresh() {
                             dateTimeController.Day(),
                             months[static_cast<uint8_t>(dateTimeController.Month())],
                             dateTimeController.Year());
-      lv_obj_align(labelDate, nullptr, LV_ALIGN_IN_TOP_MID, (contentLeft - 8) / 2, 118);
+      lv_obj_align(labelDate, nullptr, LV_ALIGN_IN_TOP_MID, (contentLeft - 8) / 2, 105);
     }
   }
 
@@ -191,6 +197,25 @@ void WatchFaceBridge::Refresh() {
       lv_label_set_text_static(rowBle.value, "GETRENNT");
       SetRowColor(rowBle, colorGrey);
     }
+  }
+
+  currentWeather = weatherService.Current();
+  if (currentWeather.IsUpdated()) {
+    const auto& weather = currentWeather.Get();
+    if (weather) {
+      const bool imperial = settingsController.GetWeatherFormat() == Controllers::Settings::WeatherFormat::Imperial;
+      lv_label_set_text_fmt(rowWeather.value,
+                            "%d°%c",
+                            imperial ? weather->temperature.Fahrenheit() : weather->temperature.Celsius(),
+                            imperial ? 'F' : 'C');
+      lv_label_set_text_static(weatherIcon, Symbols::GetSymbol(weather->iconId, weatherService.IsNight()));
+      SetRowColor(rowWeather, colorSky);
+    } else {
+      lv_label_set_text_static(rowWeather.value, "KEINE DATEN");
+      lv_label_set_text_static(weatherIcon, "");
+      SetRowColor(rowWeather, colorGrey);
+    }
+    lv_obj_align(weatherIcon, rowWeather.value, LV_ALIGN_OUT_RIGHT_MID, 8, -1);
   }
 
   stepCount = motionController.NbSteps();

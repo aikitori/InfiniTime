@@ -8,6 +8,8 @@
 #include "displayapp/Controllers.h"
 #include "components/datetime/DateTimeController.h"
 #include "components/settings/Settings.h"
+#include "components/ble/SimpleWeatherService.h"
+#include <optional>
 #include "utility/DirtyValue.h"
 
 namespace Pinetime {
@@ -30,7 +32,8 @@ namespace Pinetime {
                         const Controllers::Ble& bleController,
                         Controllers::NotificationManager& notificationManager,
                         Controllers::Settings& settingsController,
-                        Controllers::MotionController& motionController);
+                        Controllers::MotionController& motionController,
+                        Controllers::SimpleWeatherService& weatherService);
         ~WatchFaceBridge() override;
 
         void Refresh() override;
@@ -54,6 +57,7 @@ namespace Pinetime {
         Utility::DirtyValue<bool> bleConnected {};
         Utility::DirtyValue<bool> bleRadioEnabled {};
         Utility::DirtyValue<uint32_t> stepCount {};
+        Utility::DirtyValue<std::optional<Controllers::SimpleWeatherService::CurrentWeather>> currentWeather {};
         Utility::DirtyValue<bool> notificationState {};
 
         lv_obj_t* topEnd;
@@ -63,6 +67,8 @@ namespace Pinetime {
         lv_obj_t* labelDate;
         Row rowBattery;
         Row rowBle;
+        Row rowWeather;
+        lv_obj_t* weatherIcon;
         Row rowSteps;
 
         Controllers::DateTime& dateTimeController;
@@ -71,6 +77,7 @@ namespace Pinetime {
         Controllers::NotificationManager& notificationManager;
         Controllers::Settings& settingsController;
         Controllers::MotionController& motionController;
+        Controllers::SimpleWeatherService& weatherService;
 
         lv_task_t* taskRefresh;
       };
@@ -87,7 +94,8 @@ namespace Pinetime {
                                             controllers.bleController,
                                             controllers.notificationManager,
                                             controllers.settingsController,
-                                            controllers.motionController);
+                                            controllers.motionController,
+                                            *controllers.weatherController);
       };
 
       static bool IsAvailable(Pinetime::Controllers::FS& /*filesystem*/) {

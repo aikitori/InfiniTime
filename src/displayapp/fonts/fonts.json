@@ -87,7 +87,7 @@
       "sources": [
          {
             "file": "../../resources/fonts/BebasNeue-Regular.ttf",
-            "symbols": " %.0123456789ABCDEFGHIJKLMNOPRSTUVWZÄ"
+            "symbols": " %.-°0123456789ABCDEFGHIJKLMNOPRSTUVWZÄ"
          }
       ],
       "bpp": 2,
