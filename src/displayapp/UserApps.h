@@ -21,6 +21,7 @@
 #include "displayapp/screens/WatchFaceRings.h"
 #include "displayapp/screens/WatchFaceBinary.h"
 #include "displayapp/screens/WatchFaceBridge.h"
+#include "displayapp/screens/WatchFaceFlip.h"
 
 namespace Pinetime {
   namespace Applications {

@@ -62,6 +62,7 @@ namespace Pinetime {
       Rings,
       Binary,
       Bridge,
+      Flip,
     };
 
     template <Apps>
