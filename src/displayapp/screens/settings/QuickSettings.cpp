@@ -1,4 +1,5 @@
 #include "displayapp/screens/settings/QuickSettings.h"
+#include "displayapp/widgets/ConsoleFrame.h"
 #include "displayapp/DisplayApp.h"
 #include "displayapp/screens/Symbols.h"
 #include "displayapp/screens/BatteryIcon.h"
@@ -37,6 +38,8 @@ QuickSettings::QuickSettings(Pinetime::Applications::DisplayApp* app,
     settingsController {settingsController},
     statusIcons(batteryController, bleController, alarmController) {
 
+  Widgets::ConsoleFrame frame;
+  frame.Create(160);
   statusIcons.Create();
 
   // This is the distance (padding) between all objects on this screen.
@@ -45,7 +48,7 @@ QuickSettings::QuickSettings(Pinetime::Applications::DisplayApp* app,
   // Time
   label_time = lv_label_create(lv_scr_act(), nullptr);
   lv_label_set_align(label_time, LV_LABEL_ALIGN_CENTER);
-  lv_obj_align(label_time, lv_scr_act(), LV_ALIGN_IN_TOP_LEFT, 0, 0);
+  frame.PutOnBar(label_time);
 
   static constexpr uint8_t barHeight = 20 + innerDistance;
   static constexpr uint8_t buttonHeight = (LV_VER_RES_MAX - barHeight - innerDistance) / 2;
@@ -121,6 +124,18 @@ QuickSettings::QuickSettings(Pinetime::Applications::DisplayApp* app,
   lv_obj_set_style_local_text_color(lbl_btn, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_BLACK);
   lv_obj_set_style_local_text_font(lbl_btn, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &lv_font_sys_48);
   lv_label_set_text_static(lbl_btn, Symbols::settings);
+
+  // 2x2 grid to the right of the frame's side bar
+  static constexpr lv_coord_t gridGap = 8;
+  static constexpr lv_coord_t gridWidth = (LV_HOR_RES_MAX - Widgets::ConsoleFrame::contentLeft - gridGap) / 2;
+  static constexpr lv_coord_t gridHeight = (LV_VER_RES_MAX - Widgets::ConsoleFrame::contentTop - gridGap) / 2;
+  lv_obj_t* buttons[] = {btn1, btn2, btn3, btn4};
+  for (uint8_t i = 0; i < 4; i++) {
+    lv_obj_set_size(buttons[i], gridWidth, gridHeight);
+    lv_obj_set_pos(buttons[i],
+                   Widgets::ConsoleFrame::contentLeft + (i % 2) * (gridWidth + gridGap),
+                   Widgets::ConsoleFrame::contentTop + (i / 2) * (gridHeight + gridGap));
+  }
 
   Refresh();
   taskRefresh = lv_task_create(RefreshTaskCallback, LV_DISP_DEF_REFR_PERIOD, LV_TASK_PRIO_MID, this);
