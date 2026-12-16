@@ -17,6 +17,9 @@
 #include "displayapp/screens/WatchFaceNumerals.h"
 #include "displayapp/screens/WatchFacePrideFlag.h"
 #include "displayapp/screens/WatchFaceLegend.h"
+#include "displayapp/screens/WatchFaceWordClock.h"
+#include "displayapp/screens/WatchFaceRings.h"
+#include "displayapp/screens/WatchFaceBinary.h"
 
 namespace Pinetime {
   namespace Applications {

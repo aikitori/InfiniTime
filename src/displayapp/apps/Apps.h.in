@@ -58,6 +58,9 @@ namespace Pinetime {
       Numerals,
       PrideFlag,
       Legend,
+      WordClock,
+      Rings,
+      Binary,
     };
 
     template <Apps>

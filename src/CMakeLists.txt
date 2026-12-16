@@ -432,6 +432,9 @@ list(APPEND SOURCE_FILES
         displayapp/screens/WatchFaceNumerals.cpp
         displayapp/screens/WatchFacePrideFlag.cpp
         displayapp/screens/WatchFaceLegend.cpp
+        displayapp/screens/WatchFaceWordClock.cpp
+        displayapp/screens/WatchFaceRings.cpp
+        displayapp/screens/WatchFaceBinary.cpp
 
         ##
 
