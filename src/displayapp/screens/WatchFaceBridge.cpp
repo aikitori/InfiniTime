@@ -3,7 +3,6 @@
 #include "components/battery/BatteryController.h"
 #include "components/ble/BleController.h"
 #include "components/ble/NotificationManager.h"
-#include "components/fs/FS.h"
 #include "components/motion/MotionController.h"
 
 using namespace Pinetime::Applications::Screens;
@@ -18,9 +17,6 @@ namespace {
   constexpr lv_color_t colorGrey = LV_COLOR_MAKE(0x66, 0x66, 0x77);
   constexpr lv_color_t colorGreen = LV_COLOR_MAKE(0x66, 0xcc, 0x88);
 
-  constexpr const char* fontTimePath = "/fonts/bridge_time.bin";
-  constexpr const char* fontTextPath = "/fonts/bridge_text.bin";
-
   // frame geometry
   constexpr lv_coord_t sideWidth = 36;
   constexpr lv_coord_t barHeight = 28;
@@ -33,18 +29,6 @@ namespace {
   constexpr const char* months[] =
     {"", "JANUAR", "FEBRUAR", "MÄRZ", "APRIL", "MAI", "JUNI", "JULI", "AUGUST", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DEZEMBER"};
 
-  bool FileExists(Pinetime::Controllers::FS& filesystem, const char* path) {
-    lfs_file file = {};
-    if (filesystem.FileOpen(&file, path, LFS_O_RDONLY) < 0) {
-      return false;
-    }
-    filesystem.FileClose(&file);
-    return true;
-  }
-}
-
-bool WatchFaceBridge::IsAvailable(Pinetime::Controllers::FS& filesystem) {
-  return FileExists(filesystem, fontTimePath) && FileExists(filesystem, fontTextPath);
 }
 
 lv_obj_t* WatchFaceBridge::CreateRect(lv_coord_t x, lv_coord_t y, lv_coord_t w, lv_coord_t h, lv_color_t color, lv_coord_t radius) {
@@ -57,7 +41,7 @@ lv_obj_t* WatchFaceBridge::CreateRect(lv_coord_t x, lv_coord_t y, lv_coord_t w, 
   return obj;
 }
 
-lv_obj_t* WatchFaceBridge::CreateLabel(lv_font_t* font, lv_color_t color, const char* text) {
+lv_obj_t* WatchFaceBridge::CreateLabel(const lv_font_t* font, lv_color_t color, const char* text) {
   lv_obj_t* label = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_font(label, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, font);
   lv_obj_set_style_local_text_color(label, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
@@ -74,16 +58,24 @@ WatchFaceBridge::Row WatchFaceBridge::CreateRow(lv_coord_t y, const char* captio
   } else {
     row.side = CreateRect(0, y, sideWidth, rowHeight, color);
   }
-  row.pill = CreateRect(contentLeft, y, 88, rowHeight, color, rowHeight / 2);
-  row.caption = CreateLabel(fontText, LV_COLOR_BLACK, caption);
-  lv_obj_align(row.caption, row.pill, LV_ALIGN_IN_RIGHT_MID, -9, 1);
-  row.value = CreateLabel(fontText, color, "");
-  lv_obj_align(row.value, row.pill, LV_ALIGN_OUT_RIGHT_MID, 8, 1);
+  // caption pill: one label with a rounded background
+  row.caption = CreateLabel(&bridge_text, LV_COLOR_BLACK, caption);
+  lv_label_set_long_mode(row.caption, LV_LABEL_LONG_CROP);
+  lv_label_set_align(row.caption, LV_LABEL_ALIGN_RIGHT);
+  lv_obj_set_style_local_bg_opa(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
+  lv_obj_set_style_local_bg_color(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
+  lv_obj_set_style_local_radius(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, rowHeight / 2);
+  lv_obj_set_style_local_pad_top(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 3);
+  lv_obj_set_style_local_pad_right(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 9);
+  lv_obj_set_size(row.caption, 88, rowHeight);
+  lv_obj_set_pos(row.caption, contentLeft, y);
+  row.value = CreateLabel(&bridge_text, color, "");
+  lv_obj_align(row.value, row.caption, LV_ALIGN_OUT_RIGHT_MID, 8, 1);
   return row;
 }
 
 void WatchFaceBridge::SetRowColor(const Row& row, lv_color_t color) {
-  lv_obj_set_style_local_bg_color(row.pill, LV_OBJ_PART_MAIN, LV_STATE_DEFAULT, color);
+  lv_obj_set_style_local_bg_color(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
   lv_obj_set_style_local_text_color(row.value, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
 }
 
@@ -92,8 +84,7 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
                                  const Controllers::Ble& bleController,
                                  Controllers::NotificationManager& notificationManager,
                                  Controllers::Settings& settingsController,
-                                 Controllers::MotionController& motionController,
-                                 Controllers::FS& filesystem)
+                                 Controllers::MotionController& motionController)
   : dateTimeController {dateTimeController},
     batteryController {batteryController},
     bleController {bleController},
@@ -101,36 +92,29 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
     settingsController {settingsController},
     motionController {motionController} {
 
-  if (FileExists(filesystem, fontTimePath)) {
-    fontTime = lv_font_load("F:/fonts/bridge_time.bin");
-  }
-  if (FileExists(filesystem, fontTextPath)) {
-    fontText = lv_font_load("F:/fonts/bridge_text.bin");
-  }
-  if (fontTime == nullptr) {
-    fontTime = &jetbrains_mono_42;
-  }
-  if (fontText == nullptr) {
-    fontText = &jetbrains_mono_bold_20;
-  }
-
   // ---- top elbow: side bar bending into the top bar ----
   const lv_coord_t elbowBottom = firstRowY - gap;
   CreateRect(0, 0, 60, 60, colorOrange, 30);                    // rounded outer corner
   CreateRect(0, 30, sideWidth, elbowBottom - 30, colorOrange);  // side bar
-  CreateRect(30, 0, 160, barHeight, colorOrange);               // top bar
   CreateRect(sideWidth, barHeight, 16, 16, colorOrange);        // filler for the inner corner
   CreateRect(sideWidth, barHeight, 40, 40, LV_COLOR_BLACK, 16); // inner corner
   topEnd = CreateRect(190 + gap, 0, 240 - 190 - gap, barHeight, colorTan, barHeight / 2);
   CreateRect(190 + gap, 0, barHeight / 2, barHeight, colorTan); // square left end of the cap
 
-  labelWeekday = CreateLabel(fontText, LV_COLOR_BLACK, "");
-  lv_obj_align(labelWeekday, nullptr, LV_ALIGN_IN_TOP_LEFT, contentLeft + 4, 2);
+  // top bar, carrying the weekday
+  labelWeekday = CreateLabel(&bridge_text, LV_COLOR_BLACK, "");
+  lv_label_set_long_mode(labelWeekday, LV_LABEL_LONG_CROP);
+  lv_obj_set_style_local_bg_opa(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
+  lv_obj_set_style_local_bg_color(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, colorOrange);
+  lv_obj_set_style_local_pad_top(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 4);
+  lv_obj_set_style_local_pad_left(labelWeekday, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, contentLeft + 4 - 30);
+  lv_obj_set_size(labelWeekday, 160, barHeight);
+  lv_obj_set_pos(labelWeekday, 30, 0);
 
   // ---- time and date ----
-  labelTime = CreateLabel(fontTime, colorPeach, "");
-  labelAmPm = CreateLabel(fontText, colorPeach, "");
-  labelDate = CreateLabel(fontText, colorOrange, "");
+  labelTime = CreateLabel(&bridge_time, colorPeach, "");
+  labelAmPm = CreateLabel(&bridge_text, colorPeach, "");
+  labelDate = CreateLabel(&bridge_text, colorOrange, "");
 
   // ---- readouts ----
   rowBattery = CreateRow(firstRowY, "AKKU", colorLilac, false);
@@ -144,12 +128,6 @@ WatchFaceBridge::WatchFaceBridge(Controllers::DateTime& dateTimeController,
 WatchFaceBridge::~WatchFaceBridge() {
   lv_task_del(taskRefresh);
   lv_obj_clean(lv_scr_act());
-  if (fontTime != &jetbrains_mono_42) {
-    lv_font_free(fontTime);
-  }
-  if (fontText != &jetbrains_mono_bold_20) {
-    lv_font_free(fontText);
-  }
 }
 
 void WatchFaceBridge::Refresh() {

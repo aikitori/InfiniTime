@@ -82,29 +82,5 @@
       "size": 30,
       "format": "bin",
       "target_path": "/fonts/"
-   },
-   "bridge_time": {
-      "sources": [
-         {
-            "file": "fonts/BebasNeue-Regular.ttf",
-            "symbols": "0123456789:"
-         }
-      ],
-      "bpp": 2,
-      "size": 96,
-      "format": "bin",
-      "target_path": "/fonts/"
-   },
-   "bridge_text": {
-      "sources": [
-         {
-            "file": "fonts/BebasNeue-Regular.ttf",
-            "symbols": "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789.%:- "
-         }
-      ],
-      "bpp": 2,
-      "size": 25,
-      "format": "bin",
-      "target_path": "/fonts/"
    }
 }

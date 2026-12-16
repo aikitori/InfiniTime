@@ -3,7 +3,7 @@
       "sources": [
          {
             "file": "JetBrainsMono-Bold.ttf",
-            "range": "0x20-0x7e, 0x410-0x44f, 0xB0, 0xC4, 0xD6, 0xDC"
+            "range": "0x20-0x7e, 0x410-0x44f, 0xB0, 0xFC"
          },
          {
             "file": "FontAwesome5-Solid+Brands+Regular.woff",
@@ -68,6 +68,26 @@
          {
             "file": "FontAwesome5-Solid+Brands+Regular.woff",
             "range": "0xf185, 0xf186, 0xf6c3, 0xf6c4, 0xf73c, 0xf743, 0xf740, 0xf75f, 0xf0c2, 0xf05e, 0xf73b, 0xf0e7, 0xf2dc"
+         }
+      ],
+      "bpp": 2,
+      "size": 25
+   },
+   "bridge_time": {
+      "sources": [
+         {
+            "file": "../../resources/fonts/BebasNeue-Regular.ttf",
+            "symbols": "0123456789:"
+         }
+      ],
+      "bpp": 1,
+      "size": 96
+   },
+   "bridge_text": {
+      "sources": [
+         {
+            "file": "../../resources/fonts/BebasNeue-Regular.ttf",
+            "symbols": " %.0123456789ABCDEFGHIJKLMNOPRSTUVWZÄ"
          }
       ],
       "bpp": 2,

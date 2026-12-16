@@ -16,7 +16,6 @@ namespace Pinetime {
     class Ble;
     class NotificationManager;
     class MotionController;
-    class FS;
   }
 
   namespace Applications {
@@ -31,24 +30,20 @@ namespace Pinetime {
                         const Controllers::Ble& bleController,
                         Controllers::NotificationManager& notificationManager,
                         Controllers::Settings& settingsController,
-                        Controllers::MotionController& motionController,
-                        Controllers::FS& filesystem);
+                        Controllers::MotionController& motionController);
         ~WatchFaceBridge() override;
 
         void Refresh() override;
 
-        static bool IsAvailable(Controllers::FS& filesystem);
-
       private:
         struct Row {
           lv_obj_t* side;
-          lv_obj_t* pill;
           lv_obj_t* caption;
           lv_obj_t* value;
         };
 
         lv_obj_t* CreateRect(lv_coord_t x, lv_coord_t y, lv_coord_t w, lv_coord_t h, lv_color_t color, lv_coord_t radius = 0);
-        lv_obj_t* CreateLabel(lv_font_t* font, lv_color_t color, const char* text);
+        lv_obj_t* CreateLabel(const lv_font_t* font, lv_color_t color, const char* text);
         Row CreateRow(lv_coord_t y, const char* caption, lv_color_t color, bool last);
         void SetRowColor(const Row& row, lv_color_t color);
 
@@ -60,9 +55,6 @@ namespace Pinetime {
         Utility::DirtyValue<bool> bleRadioEnabled {};
         Utility::DirtyValue<uint32_t> stepCount {};
         Utility::DirtyValue<bool> notificationState {};
-
-        lv_font_t* fontTime = nullptr;
-        lv_font_t* fontText = nullptr;
 
         lv_obj_t* topEnd;
         lv_obj_t* labelWeekday;
@@ -95,12 +87,11 @@ namespace Pinetime {
                                             controllers.bleController,
                                             controllers.notificationManager,
                                             controllers.settingsController,
-                                            controllers.motionController,
-                                            controllers.filesystem);
+                                            controllers.motionController);
       };
 
-      static bool IsAvailable(Pinetime::Controllers::FS& filesystem) {
-        return Screens::WatchFaceBridge::IsAvailable(filesystem);
+      static bool IsAvailable(Pinetime::Controllers::FS& /*filesystem*/) {
+        return true;
       }
     };
   }
