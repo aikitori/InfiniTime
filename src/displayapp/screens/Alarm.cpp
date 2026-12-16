@@ -98,7 +98,7 @@ void Alarm::CreateLauncherUI() {
 
     // Create time label
     alarmTimeLabels[i] = lv_label_create(alarmButtons[i], nullptr);
-    lv_obj_set_style_local_text_font(alarmTimeLabels[i], LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &jetbrains_mono_bold_20);
+    lv_obj_set_style_local_text_font(alarmTimeLabels[i], LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &ui_font);
     uint8_t hours = alarmController.Hours(i);
     if (clockType == Controllers::Settings::ClockType::H12) {
       uint8_t displayHours = hours % 12;
@@ -113,7 +113,7 @@ void Alarm::CreateLauncherUI() {
 
     // Create recurrence label
     alarmRecurLabels[i] = lv_label_create(alarmButtons[i], nullptr);
-    lv_obj_set_style_local_text_font(alarmRecurLabels[i], LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &jetbrains_mono_bold_20);
+    lv_obj_set_style_local_text_font(alarmRecurLabels[i], LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &ui_font);
     lv_obj_set_style_local_text_opa(alarmRecurLabels[i], LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_60);
 
     using Pinetime::Controllers::AlarmController;
@@ -155,7 +155,7 @@ void Alarm::CreateAlarmConfigUI(uint8_t alarmIndex) {
     hourCounter.EnableTwelveHourMode();
 
     lblampm = lv_label_create(lv_scr_act(), nullptr);
-    lv_obj_set_style_local_text_font(lblampm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &jetbrains_mono_bold_20);
+    lv_obj_set_style_local_text_font(lblampm, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &ui_font);
     lv_label_set_text_static(lblampm, "AM");
     lv_label_set_align(lblampm, LV_LABEL_ALIGN_CENTER);
     lv_obj_align(lblampm, lv_scr_act(), LV_ALIGN_CENTER, 0, 30);

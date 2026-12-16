@@ -1,9 +1,13 @@
 {
-   "jetbrains_mono_bold_20": {
+   "ui_font": {
       "sources": [
          {
+            "file": "Antonio-Bold.woff",
+            "range": "0x20-0x7e, 0xB0, 0xC4, 0xD6, 0xDC, 0xDF, 0xE4, 0xF6, 0xFC"
+         },
+         {
             "file": "JetBrainsMono-Bold.ttf",
-            "range": "0x20-0x7e, 0x410-0x44f, 0xB0, 0xC4, 0xD6, 0xDC, 0xDF, 0xE4, 0xF6, 0xFC"
+            "range": "0x410-0x44f"
          },
          {
             "file": "FontAwesome5-Solid+Brands+Regular.woff",
@@ -11,7 +15,7 @@
          }
       ],
       "bpp": 2,
-      "size": 20
+      "size": 19
    },
    "jetbrains_mono_42": {
       "sources": [

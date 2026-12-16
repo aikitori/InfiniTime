@@ -89,7 +89,7 @@ WatchFaceWordClock::WatchFaceWordClock(Controllers::DateTime& dateTimeController
   grid = lv_label_create(lv_scr_act(), nullptr);
   lv_label_set_recolor(grid, true);
   lv_label_set_align(grid, LV_LABEL_ALIGN_CENTER);
-  lv_obj_set_style_local_text_font(grid, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &jetbrains_mono_bold_20);
+  lv_obj_set_style_local_text_font(grid, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, &ui_font);
   lv_obj_set_style_local_text_color(grid, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, colorOff);
   // 12 px glyphs on a 21 px pitch, 22 px per row
   lv_obj_set_style_local_text_letter_space(grid, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 9);

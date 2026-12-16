@@ -1,5 +1,6 @@
 #include "displayapp/screens/ApplicationList.h"
 #include "displayapp/screens/Tile.h"
+#include "displayapp/screens/AppPills.h"
 #include <lvgl/lvgl.h>
 #include <functional>
 #include <algorithm>
@@ -33,7 +34,11 @@ ApplicationList::ApplicationList(DisplayApp* app,
     dateTimeController {dateTimeController},
     filesystem {filesystem},
     apps {std::move(apps)},
-    screens {app, settingsController.GetAppMenu(), CreateScreenList(), Screens::ScreenListModes::UpDown} {
+    // the saved page may be out of range when the number of apps per page changed
+    screens {app,
+             static_cast<uint8_t>(settingsController.GetAppMenu() < nScreens ? settingsController.GetAppMenu() : 0),
+             CreateScreenList(),
+             Screens::ScreenListModes::UpDown} {
 }
 
 ApplicationList::~ApplicationList() {
@@ -45,7 +50,7 @@ bool ApplicationList::OnTouchEvent(Pinetime::Applications::TouchEvents event) {
 }
 
 std::unique_ptr<Screen> ApplicationList::CreateScreen(unsigned int screenNum) const {
-  std::array<Tile::Applications, appsPerScreen> pageApps;
+  std::array<Tile::Applications, AppPills::appsPerScreen> pageApps;
 
   for (int i = 0; i < appsPerScreen; i++) {
     if (i + (screenNum * appsPerScreen) >= apps.size()) {
@@ -55,13 +60,13 @@ std::unique_ptr<Screen> ApplicationList::CreateScreen(unsigned int screenNum) co
     }
   }
 
-  return std::make_unique<Screens::Tile>(screenNum,
-                                         nScreens,
-                                         app,
-                                         settingsController,
-                                         batteryController,
-                                         bleController,
-                                         alarmController,
-                                         dateTimeController,
-                                         pageApps);
+  return std::make_unique<Screens::AppPills>(screenNum,
+                                             nScreens,
+                                             app,
+                                             settingsController,
+                                             batteryController,
+                                             bleController,
+                                             alarmController,
+                                             dateTimeController,
+                                             pageApps);
 }

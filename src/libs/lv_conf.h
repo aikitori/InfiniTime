@@ -413,7 +413,7 @@ typedef void* lv_indev_drv_user_data_t;            /*Type of user data in the in
  *                                LV_FONT_DECLARE(my_font_2)
  */
 
-#define LV_FONT_CUSTOM_DECLARE LV_FONT_DECLARE(jetbrains_mono_bold_20) \
+#define LV_FONT_CUSTOM_DECLARE LV_FONT_DECLARE(ui_font) \
                                LV_FONT_DECLARE(jetbrains_mono_extrabold_compressed) \
                                LV_FONT_DECLARE(jetbrains_mono_42) \
                                LV_FONT_DECLARE(jetbrains_mono_76) \
@@ -481,10 +481,10 @@ typedef void* lv_font_user_data_t;
 #define LV_THEME_DEFAULT_COLOR_PRIMARY      lv_color_hex(0xffffff)
 #define LV_THEME_DEFAULT_COLOR_SECONDARY    lv_color_hex(0xaaaaaa)
 #define LV_THEME_DEFAULT_FLAG               0//LV_THEME_MATERIAL_FLAG_DARK
-#define LV_THEME_DEFAULT_FONT_SMALL         &jetbrains_mono_bold_20
-#define LV_THEME_DEFAULT_FONT_NORMAL        &jetbrains_mono_bold_20
-#define LV_THEME_DEFAULT_FONT_SUBTITLE      &jetbrains_mono_bold_20
-#define LV_THEME_DEFAULT_FONT_TITLE         &jetbrains_mono_bold_20
+#define LV_THEME_DEFAULT_FONT_SMALL         &ui_font
+#define LV_THEME_DEFAULT_FONT_NORMAL        &ui_font
+#define LV_THEME_DEFAULT_FONT_SUBTITLE      &ui_font
+#define LV_THEME_DEFAULT_FONT_TITLE         &ui_font
 
 /*=================
  *  Text settings
