@@ -63,7 +63,8 @@ WatchFaceBridge::Row WatchFaceBridge::CreateRow(lv_coord_t y, const char* captio
   // caption pill: one label with a rounded background
   row.caption = CreateLabel(&bridge_text, LV_COLOR_BLACK, caption);
   lv_label_set_long_mode(row.caption, LV_LABEL_LONG_CROP);
-  lv_label_set_align(row.caption, LV_LABEL_ALIGN_CENTER);
+  lv_label_set_align(row.caption, LV_LABEL_ALIGN_RIGHT);
+  lv_obj_set_style_local_pad_right(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, 9);
   lv_obj_set_style_local_bg_opa(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_OPA_COVER);
   lv_obj_set_style_local_bg_color(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, color);
   lv_obj_set_style_local_radius(row.caption, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, rowHeight / 2);
