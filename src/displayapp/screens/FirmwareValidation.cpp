@@ -46,10 +46,10 @@ FirmwareValidation::FirmwareValidation(Pinetime::Controllers::FirmwareValidator&
   lv_label_set_recolor(labelIsValidated, true);
 
   if (validator.IsValidated()) {
-    lv_label_set_text_static(labelIsValidated, "This firmware has\nbeen #00ff00 validated#");
+    lv_label_set_text_static(labelIsValidated, "Diese Firmware ist\n#00ff00 bestätigt#");
     lv_obj_align(labelIsValidated, nullptr, LV_ALIGN_CENTER, 0, 10);
   } else {
-    lv_label_set_text_static(labelIsValidated, "Any reboot will\nrollback to last\nvalidated firmware");
+    lv_label_set_text_static(labelIsValidated, "Ein Neustart kehrt\nzur letzten bestätigten\nFirmware zurück");
 
     buttonValidate = lv_btn_create(lv_scr_act(), nullptr);
     buttonValidate->user_data = this;
@@ -59,7 +59,7 @@ FirmwareValidation::FirmwareValidation(Pinetime::Controllers::FirmwareValidator&
     lv_obj_set_style_local_bg_color(buttonValidate, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, Colors::highlight);
 
     labelButtonValidate = lv_label_create(buttonValidate, nullptr);
-    lv_label_set_text_static(labelButtonValidate, "Validate");
+    lv_label_set_text_static(labelButtonValidate, "Bestätigen");
 
     buttonReset = lv_btn_create(lv_scr_act(), nullptr);
     buttonReset->user_data = this;
@@ -69,7 +69,7 @@ FirmwareValidation::FirmwareValidation(Pinetime::Controllers::FirmwareValidator&
     lv_obj_set_event_cb(buttonReset, ButtonEventHandler);
 
     labelButtonReset = lv_label_create(buttonReset, nullptr);
-    lv_label_set_text_static(labelButtonReset, "Rollback");
+    lv_label_set_text_static(labelButtonReset, "Zurück");
   }
 }
 

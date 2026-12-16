@@ -15,9 +15,9 @@ namespace {
   };
 
   constexpr std::array<Option, 3> options = {{
-    {"Enabled", Pinetime::Controllers::Settings::DfuAndFsMode::Enabled},
-    {"Disabled", Pinetime::Controllers::Settings::DfuAndFsMode::Disabled},
-    {"Till reboot", Pinetime::Controllers::Settings::DfuAndFsMode::EnabledTillReboot},
+    {"Erlaubt", Pinetime::Controllers::Settings::DfuAndFsMode::Enabled},
+    {"Gesperrt", Pinetime::Controllers::Settings::DfuAndFsMode::Disabled},
+    {"Bis Neustart", Pinetime::Controllers::Settings::DfuAndFsMode::EnabledTillReboot},
   }};
 
   std::array<CheckboxList::Item, CheckboxList::MaxItems> CreateOptionArray() {
@@ -41,7 +41,7 @@ SettingOTA::SettingOTA(Pinetime::Applications::DisplayApp* app, Pinetime::Contro
     checkboxList(
       0,
       1,
-      "Firmware & files",
+      "Firmware & Dateien",
       Symbols::shieldAlt,
       settingsController.GetDfuAndFsMode() == Pinetime::Controllers::Settings::DfuAndFsMode::Enabled             ? 0
       : settingsController.GetDfuAndFsMode() == Pinetime::Controllers::Settings::DfuAndFsMode::EnabledTillReboot ? 2

@@ -32,24 +32,24 @@ namespace Pinetime {
         static constexpr int nScreens = 4;
 
         static constexpr std::array<List::Applications, entriesPerScreen * nScreens> entries {{
-          {Symbols::sun, "Display", Apps::SettingDisplay},
-          {Symbols::eye, "Wake Up", Apps::SettingWakeUp},
-          {Symbols::clock, "Time format", Apps::SettingTimeFormat},
-          {Symbols::home, "Watch face", Apps::SettingWatchFace},
+          {Symbols::sun, "Anzeige", Apps::SettingDisplay},
+          {Symbols::eye, "Aufwecken", Apps::SettingWakeUp},
+          {Symbols::clock, "Zeitformat", Apps::SettingTimeFormat},
+          {Symbols::home, "Zifferblatt", Apps::SettingWatchFace},
 
-          {Symbols::shoe, "Steps", Apps::SettingSteps},
-          {Symbols::heartBeat, "Heartrate", Apps::SettingHeartRate},
-          {Symbols::clock, "Date & Time", Apps::SettingSetDateTime},
-          {Symbols::cloudSunRain, "Weather", Apps::SettingWeatherFormat},
+          {Symbols::shoe, "Schritte", Apps::SettingSteps},
+          {Symbols::heartBeat, "Puls", Apps::SettingHeartRate},
+          {Symbols::clock, "Datum & Uhrzeit", Apps::SettingSetDateTime},
+          {Symbols::cloudSunRain, "Wetter", Apps::SettingWeatherFormat},
 
-          {Symbols::batteryHalf, "Battery", Apps::BatteryInfo},
-          {Symbols::clock, "Chimes", Apps::SettingChimes},
-          {Symbols::tachometer, "Shake Calib.", Apps::SettingShakeThreshold},
+          {Symbols::batteryHalf, "Akku", Apps::BatteryInfo},
+          {Symbols::clock, "Zeitsignal", Apps::SettingChimes},
+          {Symbols::tachometer, "Schütteln", Apps::SettingShakeThreshold},
           {Symbols::check, "Firmware", Apps::FirmwareValidation},
 
-          {Symbols::shieldAlt, "Over-the-air", Apps::SettingOTA},
+          {Symbols::shieldAlt, "Funk-Update", Apps::SettingOTA},
           {Symbols::bluetooth, "Bluetooth", Apps::SettingBluetooth},
-          {Symbols::list, "About", Apps::SysInfo},
+          {Symbols::list, "Info", Apps::SysInfo},
         }};
         ScreenList<nScreens> screens;
       };

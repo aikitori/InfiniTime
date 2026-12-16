@@ -28,8 +28,8 @@ namespace Pinetime {
         Pinetime::Controllers::Settings& settingsController;
 
         static constexpr std::array<Option, 7> options = {{
-          {.intervalInSeconds = std::nullopt, .name = " Off"},
-          {.intervalInSeconds = 0, .name = "Cont"},
+          {.intervalInSeconds = std::nullopt, .name = " Aus"},
+          {.intervalInSeconds = 0, .name = "Dauer"},
           {.intervalInSeconds = 30, .name = " 30s"},
           {.intervalInSeconds = 60, .name = "  1m"},
           {.intervalInSeconds = 5 * 60, .name = "  5m"},

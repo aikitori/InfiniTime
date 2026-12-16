@@ -2,6 +2,7 @@
 #include "displayapp/DisplayApp.h"
 #include "displayapp/screens/Symbols.h"
 #include "displayapp/InfiniTimeTheme.h"
+#include "displayapp/widgets/ConsoleFrame.h"
 
 using namespace Pinetime::Applications::Screens;
 
@@ -24,6 +25,12 @@ List::List(uint8_t screenID,
 
   settingsController.SetSettingsMenu(screenID);
 
+  Widgets::ConsoleFrame frame;
+  frame.Create(LV_HOR_RES - 30);
+  lv_obj_t* title = lv_label_create(lv_scr_act(), nullptr);
+  lv_label_set_text_static(title, "Einstellungen");
+  frame.PutOnBar(title);
+
   pageIndicator.Create();
 
   lv_obj_t* container = lv_cont_create(lv_scr_act(), nullptr);
@@ -33,22 +40,24 @@ List::List(uint8_t screenID,
   lv_obj_set_style_local_pad_inner(container, LV_CONT_PART_MAIN, LV_STATE_DEFAULT, innerPad);
   lv_obj_set_style_local_border_width(container, LV_CONT_PART_MAIN, LV_STATE_DEFAULT, 0);
 
-  lv_obj_set_pos(container, 0, 0);
-  lv_obj_set_width(container, LV_HOR_RES - 8);
-  lv_obj_set_height(container, LV_VER_RES);
+  static constexpr lv_coord_t contentWidth = LV_HOR_RES_MAX - Widgets::ConsoleFrame::contentLeft - 10;
+  static constexpr lv_coord_t contentHeight = LV_VER_RES_MAX - Widgets::ConsoleFrame::contentTop;
+  lv_obj_set_pos(container, Widgets::ConsoleFrame::contentLeft, Widgets::ConsoleFrame::contentTop);
+  lv_obj_set_width(container, contentWidth);
+  lv_obj_set_height(container, contentHeight);
   lv_cont_set_layout(container, LV_LAYOUT_COLUMN_LEFT);
 
   for (int i = 0; i < MAXLISTITEMS; i++) {
     apps[i] = applications[i].application;
     if (applications[i].application != Apps::None) {
 
-      static constexpr int btnHeight = (LV_HOR_RES_MAX - ((MAXLISTITEMS - 1) * innerPad)) / MAXLISTITEMS;
+      static constexpr int btnHeight = (contentHeight - ((MAXLISTITEMS - 1) * innerPad)) / MAXLISTITEMS;
       itemApps[i] = lv_btn_create(container, nullptr);
-      lv_obj_set_style_local_radius(itemApps[i], LV_BTN_PART_MAIN, LV_STATE_DEFAULT, btnHeight / 3);
+      lv_obj_set_style_local_radius(itemApps[i], LV_BTN_PART_MAIN, LV_STATE_DEFAULT, LV_RADIUS_CIRCLE);
       static constexpr lv_color_t itemColors[] = {Colors::panelPeach, Colors::panelLilac, Colors::panelBlue, Colors::panelOrange};
       lv_obj_set_style_local_bg_color(itemApps[i], LV_BTN_PART_MAIN, LV_STATE_DEFAULT, itemColors[i % 4]);
       lv_obj_set_style_local_text_color(itemApps[i], LV_BTN_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_BLACK);
-      lv_obj_set_width(itemApps[i], LV_HOR_RES - 8);
+      lv_obj_set_width(itemApps[i], contentWidth);
       lv_obj_set_height(itemApps[i], btnHeight);
       lv_obj_set_event_cb(itemApps[i], ButtonEventHandler);
       lv_btn_set_layout(itemApps[i], LV_LAYOUT_OFF);

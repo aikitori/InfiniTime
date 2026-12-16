@@ -26,11 +26,11 @@ namespace Pinetime {
 
         Controllers::Settings& settingsController;
         static constexpr std::array<Option, 5> options = {{
-          {Controllers::Settings::WakeUpMode::SingleTap, "Single Tap"},
-          {Controllers::Settings::WakeUpMode::DoubleTap, "Double Tap"},
-          {Controllers::Settings::WakeUpMode::RaiseWrist, "Raise Wrist"},
-          {Controllers::Settings::WakeUpMode::Shake, "Shake Wake"},
-          {Controllers::Settings::WakeUpMode::LowerWrist, "Lower Wrist"},
+          {Controllers::Settings::WakeUpMode::SingleTap, "Einmal tippen"},
+          {Controllers::Settings::WakeUpMode::DoubleTap, "Doppelt tippen"},
+          {Controllers::Settings::WakeUpMode::RaiseWrist, "Arm heben"},
+          {Controllers::Settings::WakeUpMode::Shake, "Schütteln"},
+          {Controllers::Settings::WakeUpMode::LowerWrist, "Arm senken"},
         }};
 
         lv_obj_t* cbOption[options.size()];

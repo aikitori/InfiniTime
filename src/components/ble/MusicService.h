@@ -73,7 +73,7 @@ namespace Pinetime {
 
       std::string trackName;
       std::string albumName;
-      std::string artistName {"Not Playing"};
+      std::string artistName {"Keine Wiedergabe"};
 
       bool playing {false};
 

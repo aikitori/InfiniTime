@@ -49,23 +49,15 @@ Dice::Dice(Controllers::MotionController& motionController,
                       static_cast<uint32_t>(motionController.Z())};
   gen.seed(sseq);
 
-  lv_obj_t* nCounterLabel = MakeLabel(&ui_font,
-                                      LV_COLOR_WHITE,
-                                      LV_LABEL_LONG_EXPAND,
-                                      0,
-                                      LV_LABEL_ALIGN_CENTER,
-                                      "count",
-                                      lv_scr_act(),
-                                      LV_ALIGN_IN_TOP_LEFT,
-                                      0,
-                                      0);
+  lv_obj_t* nCounterLabel =
+    MakeLabel(&ui_font, LV_COLOR_WHITE, LV_LABEL_LONG_EXPAND, 0, LV_LABEL_ALIGN_CENTER, "Anzahl", lv_scr_act(), LV_ALIGN_IN_TOP_LEFT, 0, 0);
 
   lv_obj_t* dCounterLabel = MakeLabel(&ui_font,
                                       LV_COLOR_WHITE,
                                       LV_LABEL_LONG_EXPAND,
                                       0,
                                       LV_LABEL_ALIGN_CENTER,
-                                      "sides",
+                                      "Seiten",
                                       nCounterLabel,
                                       LV_ALIGN_OUT_RIGHT_MID,
                                       20,
@@ -112,16 +104,8 @@ Dice::Dice(Controllers::MotionController& motionController,
   lv_obj_set_size(btnRoll, 240, 50);
   lv_obj_align(btnRoll, lv_scr_act(), LV_ALIGN_IN_BOTTOM_MID, 0, 0);
 
-  btnRollLabel = MakeLabel(&ui_font,
-                           LV_COLOR_WHITE,
-                           LV_LABEL_LONG_EXPAND,
-                           0,
-                           LV_LABEL_ALIGN_CENTER,
-                           Symbols::dice,
-                           btnRoll,
-                           LV_ALIGN_CENTER,
-                           0,
-                           0);
+  btnRollLabel =
+    MakeLabel(&ui_font, LV_COLOR_WHITE, LV_LABEL_LONG_EXPAND, 0, LV_LABEL_ALIGN_CENTER, Symbols::dice, btnRoll, LV_ALIGN_CENTER, 0, 0);
 
   // Spagetti code in motion controller: it only updates the shake speed when shake to wake is on...
   enableShakeForDice = !settingsController.isWakeUpModeOn(Pinetime::Controllers::Settings::WakeUpMode::Shake);
@@ -166,10 +150,10 @@ void Dice::Roll() {
     if (dCounter.GetValue() == 2) {
       switch (resultTotal) {
         case 1:
-          lv_label_set_text(resultIndividualLabel, "HEADS");
+          lv_label_set_text(resultIndividualLabel, "KOPF");
           break;
         case 2:
-          lv_label_set_text(resultIndividualLabel, "TAILS");
+          lv_label_set_text(resultIndividualLabel, "ZAHL");
           break;
       }
     }

@@ -35,7 +35,7 @@ Steps::Steps(Controllers::MotionController& motionController, Controllers::Setti
 
   lv_obj_t* lstepsL = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_color(lstepsL, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, Colors::lightGray);
-  lv_label_set_text_static(lstepsL, "Steps");
+  lv_label_set_text_static(lstepsL, "Schritte");
   lv_obj_align(lstepsL, lSteps, LV_ALIGN_OUT_BOTTOM_MID, 0, 0);
 
   lStepsYesterday = lv_label_create(lv_scr_act(), nullptr);
@@ -58,7 +58,7 @@ Steps::Steps(Controllers::MotionController& motionController, Controllers::Setti
   lv_obj_set_style_local_bg_color(resetBtn, LV_BTN_PART_MAIN, LV_STATE_DEFAULT, Colors::bgAlt);
   lv_obj_align(resetBtn, lv_scr_act(), LV_ALIGN_IN_BOTTOM_MID, 0, 0);
   resetButtonLabel = lv_label_create(resetBtn, nullptr);
-  lv_label_set_text_static(resetButtonLabel, "Reset");
+  lv_label_set_text_static(resetButtonLabel, "Zurücksetzen");
 
   tripLabel = lv_label_create(lv_scr_act(), nullptr);
   lv_obj_set_style_local_text_color(tripLabel, LV_LABEL_PART_MAIN, LV_STATE_DEFAULT, LV_COLOR_YELLOW);
@@ -81,16 +81,16 @@ void Steps::Refresh() {
 
   if (stepsCount.IsUpdated() || stepsGoal.IsUpdated()) {
     lv_label_set_text_fmt(lSteps, "%lu", stepsCount.Get());
-    lv_label_set_text_fmt(lStepsGoal, "Goal: %5lu", stepsGoal.Get());
-    lv_label_set_text_fmt(lStepsYesterday, "Yest: %5lu", motionController.NbSteps(Days::Yesterday));
+    lv_label_set_text_fmt(lStepsGoal, "Ziel: %5lu", stepsGoal.Get());
+    lv_label_set_text_fmt(lStepsYesterday, "Gestern: %5lu", motionController.NbSteps(Days::Yesterday));
     lv_arc_set_value(stepsArc, int16_t(500 * stepsCount.Get() / stepsGoal.Get()));
   }
 
   if (currentTripSteps.IsUpdated()) {
     if (currentTripSteps.Get() < 100000) {
-      lv_label_set_text_fmt(tripLabel, "Trip: %5li", currentTripSteps.Get());
+      lv_label_set_text_fmt(tripLabel, "Strecke: %5li", currentTripSteps.Get());
     } else {
-      lv_label_set_text_fmt(tripLabel, "Trip: 99999+");
+      lv_label_set_text_fmt(tripLabel, "Strecke: 99999+");
     }
   }
 }

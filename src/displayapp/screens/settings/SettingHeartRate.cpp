@@ -26,8 +26,8 @@ SettingHeartRate::SettingHeartRate(Pinetime::Controllers::Settings& settingsCont
   lv_cont_set_layout(container, LV_LAYOUT_PRETTY_TOP);
 
   lv_obj_t* title = lv_label_create(lv_scr_act(), nullptr);
-  lv_label_set_text_static(title, "Backg. Interval");
-  lv_label_set_text(title, "Backg. Interval");
+  lv_label_set_text_static(title, "Messintervall");
+  lv_label_set_text(title, "Messintervall");
   lv_label_set_align(title, LV_LABEL_ALIGN_CENTER);
   lv_obj_align(title, lv_scr_act(), LV_ALIGN_IN_TOP_MID, 10, 15);
 

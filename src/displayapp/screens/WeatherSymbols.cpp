@@ -48,23 +48,23 @@ const char* Pinetime::Applications::Screens::Symbols::GetSymbol(const Pinetime::
 const char* Pinetime::Applications::Screens::Symbols::GetCondition(const Pinetime::Controllers::SimpleWeatherService::Icons icon) {
   switch (icon) {
     case Pinetime::Controllers::SimpleWeatherService::Icons::Sun:
-      return "Clear sky";
+      return "Klar";
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudsSun:
-      return "Few clouds";
+      return "Leicht bewölkt";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Clouds:
-      return "Scattered clouds";
+      return "Wolkig";
     case Pinetime::Controllers::SimpleWeatherService::Icons::BrokenClouds:
-      return "Broken clouds";
+      return "Stark bewölkt";
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudShowerHeavy:
-      return "Shower rain";
+      return "Schauer";
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudSunRain:
-      return "Rain";
+      return "Regen";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Thunderstorm:
-      return "Thunderstorm";
+      return "Gewitter";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Snow:
-      return "Snow";
+      return "Schnee";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Smog:
-      return "Mist";
+      return "Nebel";
     default:
       return "";
   }
@@ -74,20 +74,20 @@ const char* Pinetime::Applications::Screens::Symbols::GetSimpleCondition(const P
   switch (icon) {
     case Pinetime::Controllers::SimpleWeatherService::Icons::Sun:
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudsSun:
-      return "Clear";
+      return "Klar";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Clouds:
     case Pinetime::Controllers::SimpleWeatherService::Icons::BrokenClouds:
-      return "Cloudy";
+      return "Bewölkt";
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudShowerHeavy:
-      return "Showers";
+      return "Schauer";
     case Pinetime::Controllers::SimpleWeatherService::Icons::CloudSunRain:
-      return "Rain";
+      return "Regen";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Thunderstorm:
-      return "Thunder";
+      return "Gewitter";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Snow:
-      return "Snow";
+      return "Schnee";
     case Pinetime::Controllers::SimpleWeatherService::Icons::Smog:
-      return "Mist";
+      return "Nebel";
     default:
       return "";
   }

@@ -55,19 +55,19 @@ void BatteryInfo::Refresh() {
     uint8_t battPercent = batteryPercent.Get();
     if (batteryCharging.Get()) {
       lv_obj_set_style_local_line_color(chargingArc, LV_ARC_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_LIME);
-      lv_label_set_text_static(status, "Charging");
+      lv_label_set_text_static(status, "Lädt");
     } else if (battPercent == 100) {
       lv_obj_set_style_local_line_color(chargingArc, LV_ARC_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_BLUE);
-      lv_label_set_text_static(status, "Fully charged");
+      lv_label_set_text_static(status, "Voll geladen");
     } else if (battPercent > 15) {
       lv_obj_set_style_local_line_color(chargingArc, LV_ARC_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_GREEN);
-      lv_label_set_text_static(status, "Discharging");
+      lv_label_set_text_static(status, "Entlädt");
     } else if (battPercent > 5) {
       lv_obj_set_style_local_line_color(chargingArc, LV_ARC_PART_INDIC, LV_STATE_DEFAULT, LV_COLOR_ORANGE);
-      lv_label_set_text_static(status, "Battery low");
+      lv_label_set_text_static(status, "Akku schwach");
     } else {
       lv_obj_set_style_local_line_color(chargingArc, LV_ARC_PART_INDIC, LV_STATE_DEFAULT, Colors::deepOrange);
-      lv_label_set_text_static(status, "Battery critical");
+      lv_label_set_text_static(status, "Akku kritisch");
     }
     lv_label_set_text_fmt(percent, "%i%%", battPercent);
     lv_arc_set_value(chargingArc, battPercent);
@@ -75,6 +75,6 @@ void BatteryInfo::Refresh() {
 
   if (batteryVoltage.IsUpdated()) {
     uint16_t battVolts = batteryVoltage.Get();
-    lv_label_set_text_fmt(voltage, "%1i.%02i volts", battVolts / 1000, battVolts % 1000 / 10);
+    lv_label_set_text_fmt(voltage, "%1i,%02i Volt", battVolts / 1000, battVolts % 1000 / 10);
   }
 }
